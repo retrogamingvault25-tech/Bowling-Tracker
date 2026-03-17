@@ -44,6 +44,7 @@ svg { fill: currentColor; }
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
   position: relative;
@@ -87,7 +88,8 @@ svg { fill: currentColor; }
 
 /* ===================== BOTTOM NAV ===================== */
 #bottom-nav {
-  height: var(--nav-h);
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
   background: var(--surface);
   border-top: 1px solid var(--border);
   display: flex;
