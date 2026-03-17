@@ -1,24 +1,24 @@
-/* ===================== CSS VARIABLES ===================== */
+/* ===================== CSS VARIABLES (JJK THEME) ===================== */
 :root {
-  --bg: #0f0f1a;
-  --surface: #1e1e2e;
-  --surface2: #2a2a3e;
-  --accent: #6c63ff;
-  --accent-light: #8b84ff;
-  --accent-dim: rgba(108,99,255,0.15);
-  --text: #e0e0e0;
-  --text-dim: #888;
-  --text-muted: #555;
-  --strike: #f59e0b;
-  --spare: #10b981;
-  --danger: #ef4444;
-  --success: #10b981;
-  --border: rgba(255,255,255,0.08);
+  --bg: #080810;
+  --surface: #111120;
+  --surface2: #1a1a2e;
+  --accent: #7c3aed;
+  --accent-light: #a78bfa;
+  --accent-dim: rgba(124,58,237,0.18);
+  --text: #e8e0f0;
+  --text-dim: #8878a0;
+  --text-muted: #4a4060;
+  --strike: #e11d48;
+  --spare: #06b6d4;
+  --danger: #e11d48;
+  --success: #06b6d4;
+  --border: rgba(167,139,250,0.1);
   --radius: 12px;
   --radius-sm: 8px;
   --nav-h: 64px;
   --header-h: 56px;
-  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow: 0 4px 24px rgba(0,0,0,0.6);
 }
 
 /* ===================== RESET ===================== */
@@ -27,6 +27,10 @@ html, body { height: 100%; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(124,58,237,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(6,182,212,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(225,29,72,0.06) 0%, transparent 40%);
   color: var(--text);
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
@@ -47,10 +51,11 @@ svg { fill: currentColor; }
 
 #app-header {
   height: var(--header-h);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, #0e0520 0%, #111120 100%);
+  border-bottom: 1px solid rgba(124,58,237,0.3);
   flex-shrink: 0;
   z-index: 10;
+  box-shadow: 0 2px 20px rgba(124,58,237,0.15);
 }
 .header-inner {
   display: flex;
@@ -177,16 +182,17 @@ svg { fill: currentColor; }
 .text-input:focus { border-color: var(--accent); }
 .text-input.error { border-color: var(--danger); }
 .btn-primary {
-  background: var(--accent);
+  background: linear-gradient(135deg, #7c3aed, #5b21b6);
   color: #fff;
   border-radius: var(--radius-sm);
   padding: 10px 18px;
   font-weight: 600;
   font-size: 14px;
-  transition: background 0.15s, transform 0.1s;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
   white-space: nowrap;
+  box-shadow: 0 0 12px rgba(124,58,237,0.4);
 }
-.btn-primary:active { background: var(--accent-light); transform: scale(0.97); }
+.btn-primary:active { background: linear-gradient(135deg, #a78bfa, #7c3aed); transform: scale(0.97); }
 .btn-primary:disabled { opacity: 0.4; pointer-events: none; }
 .error-msg { color: var(--danger); font-size: 12px; margin-top: 8px; }
 
@@ -281,9 +287,10 @@ svg { fill: currentColor; }
 .pin-btn:active:not(:disabled) { background: var(--accent); border-color: var(--accent); transform: scale(0.94); }
 .pin-btn:disabled { opacity: 0.25; pointer-events: none; }
 .pin-btn--max {
-  background: var(--accent-dim);
+  background: rgba(124,58,237,0.2);
   border-color: var(--accent);
   color: var(--accent-light);
+  box-shadow: 0 0 8px rgba(124,58,237,0.3);
 }
 
 .game-actions { display: flex; gap: 10px; }

@@ -63,6 +63,13 @@ function getFrameBoundaries(rolls) {
   const frames = [];
   let i = 0;
   for (let f = 0; f < 10; f++) {
+    // If no more rolls, all remaining frames are empty/pending
+    if (i >= rolls.length) {
+      for (let rem = f; rem < 10; rem++) {
+        frames.push({ startIndex: i, rolls: [], isEmpty: true, isTenth: rem === 9 });
+      }
+      break;
+    }
     if (f === 9) {
       // 10th frame: grab up to 3 remaining rolls
       frames.push({
@@ -76,18 +83,11 @@ function getFrameBoundaries(rolls) {
       frames.push({ startIndex: i, rolls: [10], isStrike: true });
       i += 1;
     } else {
-      const r1 = rolls[i] ?? 0;
+      const r1 = rolls[i];
       const r2 = rolls[i + 1];
       const isSpare = r2 !== undefined && r1 + r2 === 10;
       frames.push({ startIndex: i, rolls: r2 !== undefined ? [r1, r2] : [r1], isSpare });
       i += (r2 !== undefined ? 2 : 1);
-    }
-    if (i >= rolls.length && f < 9) {
-      // pad remaining frames as empty
-      for (let rem = f + 1; rem < 10; rem++) {
-        frames.push({ startIndex: i, rolls: [], isEmpty: true, isTenth: rem === 9 });
-      }
-      break;
     }
   }
   return frames;
@@ -155,7 +155,7 @@ function isGameOver(rolls) {
 function getMaxNextRoll(rolls) {
   if (isGameOver(rolls)) return -1;
   const frames = getFrameBoundaries(rolls);
-  const currentFrameIdx = frames.findIndex(f => !f.isEmpty && f.rolls.length < (f.isTenth ? 3 : (f.isStrike ? 1 : 2)));
+  const currentFrameIdx = frames.findIndex(f => f.rolls.length < (f.isTenth ? (needsThirdInTenth(f.rolls) ? 3 : 2) : (f.isStrike ? 1 : 2)));
   if (currentFrameIdx === -1) return -1;
   const frame = frames[currentFrameIdx];
 
@@ -643,7 +643,7 @@ function updateNav() {
 function updateHeader() {
   const titleEl = document.getElementById('header-title');
   const undoBtn = document.getElementById('btn-undo');
-  const titles = { home: 'Bowling Tracker', game: 'Active Game', history: 'History', stats: 'Stats' };
+  const titles = { home: 'Cursed Strikes', game: 'Active Game', history: 'History', stats: 'Stats' };
   titleEl.textContent = titles[state.view] || 'Bowling Tracker';
   const showUndo = state.view === 'game' && state.currentGame && state.currentGame.rolls.length > 0 && !isGameOver(state.currentGame.rolls);
   undoBtn.classList.toggle('hidden', !showUndo);
