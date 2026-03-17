@@ -7,6 +7,7 @@ const state = {
   currentGame: null,          // live GameSession
   historyOpenId: null,        // which game row is expanded
   historyPlayerId: null,      // which player's history to show
+  leaderboardSort: 'high',    // 'high' | 'avg' | 'games'
 };
 
 // =====================================================================
@@ -196,6 +197,20 @@ function getCurrentFrameIndex(rolls) {
 function needsThirdInTenth(tenthRolls) {
   if (tenthRolls.length < 2) return true;
   return tenthRolls[0] === 10 || tenthRolls[0] + tenthRolls[1] === 10;
+}
+
+/** Simulate best possible outcome from current rolls (all remaining = strikes/max). */
+function getBestPossibleScore(rolls) {
+  let sim = [...rolls];
+  let safety = 0;
+  while (!isGameOver(sim) && safety < 30) {
+    const maxNext = getMaxNextRoll(sim);
+    if (maxNext <= 0) break;
+    sim.push(maxNext);
+    safety++;
+  }
+  const totals = calculateScores(sim);
+  return totals[9] ?? 0;
 }
 
 // =====================================================================
@@ -458,6 +473,11 @@ function renderGame() {
   html += renderScorecard(rolls);
 
   if (!gameOver) {
+    const bestPossible = getBestPossibleScore(rolls);
+    html += `<div class="best-possible-bar">
+      <span class="bp-label">Best possible</span>
+      <span class="bp-score">${bestPossible}</span>
+    </div>`;
     html += `<div class="pin-section">
       <div class="pin-section-label">Pins knocked down:</div>
       <div class="pin-buttons">`;
@@ -611,6 +631,62 @@ function renderStats() {
   return html;
 }
 
+function renderLeaderboard() {
+  const players = loadPlayers();
+  let html = '<div class="leaderboard-view view-fade"><h2>Leaderboard</h2>';
+
+  if (players.length === 0) {
+    html += `<div class="empty-state"><div class="empty-icon">🏆</div><p>No players yet.<br>Add players on the Home tab.</p></div>`;
+    html += '</div>';
+    return html;
+  }
+
+  // Sort controls
+  const sorts = [{ key: 'high', label: 'High Score' }, { key: 'avg', label: 'Average' }, { key: 'games', label: 'Games' }];
+  html += '<div class="lb-sort-row">';
+  sorts.forEach(s => {
+    html += `<button class="lb-sort-btn${state.leaderboardSort === s.key ? ' active' : ''}" data-lb-sort="${s.key}">${s.label}</button>`;
+  });
+  html += '</div>';
+
+  // Build ranked list
+  const ranked = players.map(p => ({ player: p, stats: getPlayerStats(p.id) }));
+  if (state.leaderboardSort === 'high') ranked.sort((a, b) => b.stats.highScore - a.stats.highScore);
+  else if (state.leaderboardSort === 'avg') ranked.sort((a, b) => b.stats.averageScore - a.stats.averageScore);
+  else ranked.sort((a, b) => b.stats.gamesPlayed - a.stats.gamesPlayed);
+
+  const medals = ['🥇', '🥈', '🥉'];
+
+  html += '<div class="lb-list">';
+  ranked.forEach(({ player, stats }, idx) => {
+    const rank = idx + 1;
+    const medal = medals[idx] || `<span class="lb-rank-num">${rank}</span>`;
+    const mainVal = state.leaderboardSort === 'high' ? stats.highScore
+      : state.leaderboardSort === 'avg' ? stats.averageScore
+      : stats.gamesPlayed;
+    const mainLabel = state.leaderboardSort === 'high' ? 'High'
+      : state.leaderboardSort === 'avg' ? 'Avg'
+      : 'Games';
+    const noGames = stats.gamesPlayed === 0;
+
+    html += `<div class="lb-row${idx < 3 && !noGames ? ' lb-row--medal' : ''}">
+      <div class="lb-medal">${medal}</div>
+      <div class="lb-avatar">${getInitial(player.name)}</div>
+      <div class="lb-info">
+        <div class="lb-name">${escHtml(player.name)}</div>
+        <div class="lb-sub">${stats.gamesPlayed} game${stats.gamesPlayed !== 1 ? 's' : ''}${stats.gamesPlayed > 0 ? ' · avg ' + stats.averageScore : ''}</div>
+      </div>
+      <div class="lb-score-col">
+        <div class="lb-score${noGames ? ' lb-score--none' : ''}">${noGames ? '—' : mainVal}</div>
+        <div class="lb-score-label">${noGames ? 'No games' : mainLabel}</div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  html += '</div>';
+  return html;
+}
+
 // =====================================================================
 // SECTION 8: NAVIGATION & RENDER DISPATCH
 // =====================================================================
@@ -623,11 +699,12 @@ function navigate(viewName, params = {}) {
 function renderApp() {
   const app = document.getElementById('app');
   switch (state.view) {
-    case 'home':    app.innerHTML = renderHome();    break;
-    case 'game':    app.innerHTML = renderGame();    break;
-    case 'history': app.innerHTML = renderHistory(); break;
-    case 'stats':   app.innerHTML = renderStats();   break;
-    default:        app.innerHTML = renderHome();
+    case 'home':        app.innerHTML = renderHome();        break;
+    case 'game':        app.innerHTML = renderGame();        break;
+    case 'history':     app.innerHTML = renderHistory();     break;
+    case 'stats':       app.innerHTML = renderStats();       break;
+    case 'leaderboard': app.innerHTML = renderLeaderboard(); break;
+    default:            app.innerHTML = renderHome();
   }
   updateNav();
   updateHeader();
@@ -643,7 +720,7 @@ function updateNav() {
 function updateHeader() {
   const titleEl = document.getElementById('header-title');
   const undoBtn = document.getElementById('btn-undo');
-  const titles = { home: 'Cursed Strikes', game: 'Active Game', history: 'History', stats: 'Stats' };
+  const titles = { home: 'Cursed Strikes', game: 'Active Game', history: 'History', stats: 'Stats', leaderboard: 'Leaderboard' };
   titleEl.textContent = titles[state.view] || 'Bowling Tracker';
   const showUndo = state.view === 'game' && state.currentGame && state.currentGame.rolls.length > 0 && !isGameOver(state.currentGame.rolls);
   undoBtn.classList.toggle('hidden', !showUndo);
@@ -794,6 +871,14 @@ function bindEvents() {
   document.querySelectorAll('[data-stats-player]').forEach(btn => {
     btn.addEventListener('click', () => {
       state.currentPlayerId = btn.dataset.statsPlayer;
+      renderApp();
+    });
+  });
+
+  // LEADERBOARD sort
+  document.querySelectorAll('[data-lb-sort]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.leaderboardSort = btn.dataset.lbSort;
       renderApp();
     });
   });
