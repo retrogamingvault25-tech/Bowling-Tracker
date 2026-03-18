@@ -660,7 +660,8 @@ function updateHeader() {
 // =====================================================================
 // SECTION 10: EVENT BINDING
 // =====================================================================
-function bindEvents() {
+// Bind elements outside #app only once (they persist across renders)
+function bindStaticEvents() {
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const v = btn.dataset.view;
@@ -668,13 +669,12 @@ function bindEvents() {
     });
   });
 
-  const undoBtn = document.getElementById('btn-undo');
-  if (undoBtn) {
-    undoBtn.addEventListener('click', () => {
-      if (state.currentGame) { state.currentGame = undoRoll(state.currentGame); renderApp(); }
-    });
-  }
+  document.getElementById('btn-undo').addEventListener('click', () => {
+    if (state.currentGame) { state.currentGame = undoRoll(state.currentGame); renderApp(); }
+  });
+}
 
+function bindEvents() {
   // HOME — add player
   const addBtn = document.getElementById('btn-add-player');
   if (addBtn) {
@@ -802,6 +802,7 @@ function bindEvents() {
 // SECTION 11: INIT
 // =====================================================================
 document.addEventListener('DOMContentLoaded', () => {
-  renderApp(); // show loading spinner immediately
-  startListeners(); // connect to Firestore — will call renderApp() once data arrives
+  bindStaticEvents(); // bind nav + undo once — they live outside #app
+  renderApp();        // show loading spinner immediately
+  startListeners();   // connect to Firestore — will call renderApp() once data arrives
 });
