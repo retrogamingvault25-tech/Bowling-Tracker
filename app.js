@@ -450,7 +450,12 @@ function renderGame() {
       <span class="bp-label">Best possible</span>
       <span class="bp-score">${bestPossible}</span>
     </div>`;
-    html += `<div class="pin-section"><div class="pin-section-label">Pins knocked down:</div><div class="pin-buttons">`;
+    html += `<div class="pin-section">
+      <div class="pin-section-header">
+        <div class="pin-section-label">Pins knocked down:</div>
+        ${rolls.length > 0 ? `<button id="btn-undo-inline" class="btn-undo-inline">↩ Undo</button>` : ''}
+      </div>
+      <div class="pin-buttons">`;
     for (let p = 0; p <= 10; p++) {
       const disabled = p > maxNext;
       const isMax = p === maxNext && maxNext === 10;
@@ -728,6 +733,14 @@ function bindEvents() {
       if (!state.currentPlayerId) return;
       state.currentGame = createGameSession(state.currentPlayerId);
       navigate('game');
+    });
+  }
+
+  // GAME — inline undo
+  const undoInline = document.getElementById('btn-undo-inline');
+  if (undoInline) {
+    undoInline.addEventListener('click', () => {
+      if (state.currentGame) { state.currentGame = undoRoll(state.currentGame); renderApp(); }
     });
   }
 

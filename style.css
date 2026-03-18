@@ -269,7 +269,18 @@ svg { fill: currentColor; }
 
 /* Pin buttons */
 .pin-section { margin-bottom: 20px; }
-.pin-section-label { font-size: 12px; color: var(--text-dim); margin-bottom: 10px; font-weight: 500; }
+.pin-section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.pin-section-label { font-size: 12px; color: var(--text-dim); font-weight: 500; }
+.btn-undo-inline {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-light);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 5px 12px;
+  min-height: 32px;
+}
 .pin-buttons {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
